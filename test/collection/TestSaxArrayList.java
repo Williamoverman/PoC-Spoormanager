@@ -91,17 +91,17 @@ public class TestSaxArrayList {
     @Test
     void GivenSheetsList_WhenSettingAtIndex_ConfirmChangesAreCorrect() {
         // Set begin
-        list.setElementAt("b1", 3);
+        list.setElementAt("b1", 0);
         assertEquals(5, list.getSize());
         assertEquals("[b1, 23, a, dd, 7a]", list.toString());
         // Set midst
         list.setElementAt("b2", 3);
         assertEquals(5, list.getSize());
-        assertEquals("[2, 23, a, b2, 7a]", list.toString());
+        assertEquals("[b1, 23, a, b2, 7a]", list.toString());
         // Set last
-        list.setElementAt("b3", 3);
+        list.setElementAt("b3", 4);
         assertEquals(5, list.getSize());
-        assertEquals("[2, 23, a, dd, b3]", list.toString());
+        assertEquals("[b1, 23, a, b2, b3]", list.toString());
     }
 
     @Test
@@ -229,7 +229,7 @@ public class TestSaxArrayList {
     }
 
     @Test
-    void GivenLargeList_WhenSortingANdMakingChanges_ConfirmStateRemainsCorrect() {
+    void GivenLargeList_WhenSortingAndMakingChanges_ConfirmStateRemainsCorrect() {
         SaxArrayList<Integer> list = new SaxArrayList<>();
         for (int i = 0; i < BIG_NUMBER_OF_ELEMENTS; ++i) {
             list.addElement(i);
