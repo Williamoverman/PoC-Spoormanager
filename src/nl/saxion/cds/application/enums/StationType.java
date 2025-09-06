@@ -1,5 +1,6 @@
 package nl.saxion.cds.application.enums;
-
+// have to ask teacher if im allowed to change the given station class
+@Deprecated
 public enum StationType {
     MEGASTATION("megastation"),
     FACULTATIEFSTATION("facultatiefStation"),
