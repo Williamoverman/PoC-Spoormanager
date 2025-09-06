@@ -4,6 +4,7 @@ import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 public class SaxList<T> implements SaxIndexedCollection<T> {
     private class Node {
@@ -139,15 +140,49 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
 
     @Override
     public T removeElementAt(int index) throws IndexOutOfBoundsException {
-        // TODO: implement method
+        if (index < 0 || index >= size)
+            throw new IndexOutOfBoundsException(index);
 
-        throw new IndexOutOfBoundsException(index);
+        if (index == 0) {
+            T data = head.data;
+            head = head.next;
+            if (head != null)
+                head.prev = null;
+            else
+                tail = null;
+            size--;
+            return data;
+        }
+
+        Node currentNode = head;
+        for (int i = 0; i < index; i++) {
+            currentNode = currentNode.next;
+        }
+        T data = currentNode.data;
+        currentNode.prev.next = currentNode.next;
+        if (currentNode.next != null)
+            currentNode.next.prev = currentNode.prev;
+        else
+            tail = currentNode.prev;
+        size--;
+        return data;
     }
 
     @Override
     public boolean isSorted() {
-        // TODO: implement method
-        return false;
+        if (size <= 1)
+            return true;
+
+        Node current = head;
+        Comparable<T> prevData = (Comparable<T>) current.data;
+        current = current.next;
+        while (current != null) {
+            if (prevData.compareTo(current.data) > 0)
+                return false;
+            prevData = (Comparable<T>) current.data;
+            current = current.next;
+        }
+        return true;
     }
 
     /**
@@ -170,16 +205,21 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            private Node current = head;
+
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+                return current != null;
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                if (!hasNext())
+                    throw new NoSuchElementException();
+
+                T data = current.data;
+                current = current.next;
+                return data;
             }
         };
     }

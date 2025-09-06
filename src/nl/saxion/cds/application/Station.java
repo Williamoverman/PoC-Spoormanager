@@ -1,8 +1,9 @@
 package nl.saxion.cds.application;
 
+import nl.saxion.cds.application.enums.StationType;
 import nl.saxion.cds.collection.SaxGraph;
 
-public record Station(String code, String name, String type, Coordinate coordinate) {
+public record Station(String code, String name, StationType type, Coordinate coordinate) {
     public static final SaxGraph.Estimator<Station> HAVERSINE_ESTIMATOR = (o1, o2) -> o1.coordinate().haversineDistance(o2.coordinate());
 
     @Override
