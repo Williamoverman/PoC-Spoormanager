@@ -6,15 +6,38 @@ import java.util.Comparator;
 import java.util.Iterator;
 
 public class SaxList<T> implements SaxIndexedCollection<T> {
+    private class Node {
+        T data;
+        Node prev;
+        Node next;
+
+        public Node(T data) {
+            this.data = data;
+            prev = null;
+            next = null;
+        }
+    }
+
+    private Node head;
+    private Node tail;
+    private int size;
+
+    public SaxList() {
+        this.head = null;
+        this.tail = null;
+        this.size = 0;
+    }
+
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return this.size;
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        this.head = null;
+        this.tail = null;
+        this.size = 0;
     }
 
     @IgnoreCoverage
@@ -36,7 +59,15 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public void addElement(T element) {
-        // TODO: implement method
+        Node newNode = new Node(element);
+        if (head == null) {
+            head = newNode;
+        } else {
+            newNode.prev = tail;
+            tail.next = newNode;
+        }
+        tail = newNode;
+        size++;
     }
 
     /**
@@ -48,26 +79,62 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public void addElementAt(T element, int index) throws IndexOutOfBoundsException {
-        // TODO: implement method
-        throw new IndexOutOfBoundsException(index);
+        if (index < 0 || index > size)
+            throw new IndexOutOfBoundsException(index);
+
+        Node newNode = new Node(element);
+        if (index == size) {
+            addElement(element);
+            return;
+        } else if (index == 0) {
+            newNode.next = head;
+            head.prev = newNode;
+            head = newNode;
+        } else {
+            Node currentNode = head;
+            for (int i = 0; i < index; i++) {
+                currentNode = currentNode.next;
+            }
+            newNode.prev = currentNode.prev;
+            newNode.next = currentNode;
+            currentNode.prev.next = newNode;
+            currentNode.prev = newNode;
+        }
+        size++;
     }
 
     @Override
     public void setElementAt(T element, int index) throws IndexOutOfBoundsException {
-        // TODO: implement method
-        throw new IndexOutOfBoundsException(index);
+        if (index < 0 || index >= size)
+            throw new IndexOutOfBoundsException(index);
+
+        Node currentNode = head;
+        for (int i = 0; i < index; i++) {
+            currentNode = currentNode.next;
+        }
+
+        currentNode.data = element;
     }
 
     @Override
     public T getElementAt(int index) throws IndexOutOfBoundsException {
-        // TODO: implement method
-        throw new IndexOutOfBoundsException(index);
+        if (index < 0 || index >= size)
+            throw new IndexOutOfBoundsException(index);
+
+        Node currentNode = head;
+        for (int i = 0; i < index; i++) {
+            currentNode = currentNode.next;
+        }
+
+        return currentNode.data;
     }
 
     @Override
     public T getLastElement() throws IndexOutOfBoundsException {
-        // TODO: implement method
-        throw new IndexOutOfBoundsException();
+        if (size == 0)
+            throw new IndexOutOfBoundsException();
+
+        return tail.data;
     }
 
     @Override
