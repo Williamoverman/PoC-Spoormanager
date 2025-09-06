@@ -140,6 +140,7 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
     @Override
     public T removeElementAt(int index) throws IndexOutOfBoundsException {
         // TODO: implement method
+
         throw new IndexOutOfBoundsException(index);
     }
 
