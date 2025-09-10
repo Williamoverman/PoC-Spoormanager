@@ -144,11 +144,32 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
+        int index = 0;
+
         if (isSorted()) {
-            // TODO: implement binary search
+            int left = 0;
+            int right = size;
+
+            while (left < right) {
+                int middle = (left + right) / 2;
+
+                int cmp = lastComparator.compare(getElementAt(middle), element);
+                if (cmp == 0)
+                    return middle;
+                else if (cmp > 0)
+                    left = middle + 1;
+                else
+                    right = middle;
+            }
         } else {
-            // TODO: implement lineair search
+            for (T t : this) {
+                if (t.equals(element))
+                    return index;
+
+                index++;
+            }
         }
+
         throw new ElementNotFoundException((element == null) ? "NULL" : element.toString());
     }
 

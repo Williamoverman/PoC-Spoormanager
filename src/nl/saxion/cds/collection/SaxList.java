@@ -193,12 +193,32 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public void sort(Comparator<T> comparator) {
-        // TODO: implement method
+        int index = 0;
+        Node current = head;
+        Node smallestNode = null;
+
+        while (index < size) {
+            for (int i = index; i < size; i++) {
+                if (comparator.compare(head.data, getElementAt(index)) < 0)
+                    smallestNode = current;
+                current = current.next;
+            }
+
+            index++;
+        }
     }
 
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
-        // TODO: implement method
+        int index = 0;
+
+        for (T t : this) {
+            if (t.equals(element))
+                return index;
+
+            index++;
+        }
+
         throw new ElementNotFoundException(element.toString());
     }
 

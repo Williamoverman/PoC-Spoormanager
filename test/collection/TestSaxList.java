@@ -239,4 +239,24 @@ public class TestSaxList {
         assertEquals("7a", iterator.next());
         assertFalse(iterator.hasNext());
     }
+
+    @Test
+    void GivenAList_WhenGettingIndexOfFirstElementWithInvalidElement_ThenShouldThrowException() {
+        assertThrows(ElementNotFoundException.class, () -> list.getIndexOfElement("65"));
+    }
+
+    @Test
+    void GivenAList_WhenGettingIndexOfFirstElement_ConfirmChangesAreCorrect() {
+        assertEquals(0, list.getIndexOfElement("2"));
+    }
+
+    @Test
+    void GivenAList_WhenGettingIndexOfLastElement_ConfirmChangesAreCorrect() {
+        assertEquals(2, list.getIndexOfElement("a"));
+    }
+
+    @Test
+    void GivenAList_WhenGettingIndexOfElement_ConfirmChangesAreCorrect() {
+        assertEquals(4, list.getIndexOfElement("7a"));
+    }
 }
