@@ -204,6 +204,10 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
                 current = current.next;
             }
 
+            Node temp = current;
+
+
+
             index++;
         }
     }
