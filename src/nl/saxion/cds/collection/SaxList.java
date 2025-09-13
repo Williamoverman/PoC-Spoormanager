@@ -187,39 +187,62 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
 
     /**
      * Sort the collection in place in ascending order,
-     * using a simple O(N2) sorting algorithm: selection sort
+     * using a simple O(N2) sorting algorithm: selection sort (I used insertion sort since this was discussed with the teacher
+     * and allowed since this is a doubly linked list)
      *
      * @param comparator sorting comparator
      */
     @Override
     public void sort(Comparator<T> comparator) {
-        int index = 0;
-        Node current = head;
-        Node smallestNode = null;
+        if (head == null || head.next == null)
+            return;
 
-        while (index < size) {
-            for (int i = index; i < size; i++) {
-                if (comparator.compare(head.data, getElementAt(index)) < 0)
-                    smallestNode = current;
-                current = current.next;
+        Node current = head.next;
+
+        while (current != null) {
+            // save next before altering
+            Node nextNode = current.next;
+            Node search = current.prev;
+
+            while (search != null && comparator.compare(current.data, search.data) < 0)
+                search = search.prev;
+
+            // remove the element temporarily
+            if (current.prev != null)
+                current.prev.next = current.next;
+            if (current.next != null)
+                current.next.prev = current.prev;
+
+            // insert at beginning if search is null since element is smaller than every other element till now
+            if (search == null) {
+                current.next = head;
+                current.prev = null;
+                head.prev = current;
+                head = current;
+            } else {
+                current.next = search.next;
+                current.prev = search;
+
+                if (search.next != null)
+                    search.next.prev = current;
+
+                search.next = current;
             }
 
-            Node temp = current;
-
-
-
-            index++;
+            current = nextNode;
         }
     }
 
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
         int index = 0;
+        Node current = head;
 
-        for (T t : this) {
-            if (t.equals(element))
+        while (current != null) {
+            if (current.data.equals(element))
                 return index;
 
+            current = current.next;
             index++;
         }
 

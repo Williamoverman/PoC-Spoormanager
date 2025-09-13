@@ -131,8 +131,41 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public void sort(Comparator<T> comparator) {
+        if (size <= 1)
+            return;
+
         lastComparator = comparator;
-        // TODO: implement quicksort
+
+        quickSort(elements, 0, size - 1, comparator);
+    }
+
+    private void quickSort(Object[] sequence, int low, int high, Comparator<T> comparator) {
+        if (low < high) {
+            int pivotIndex = quickSortHelper(sequence, low, high, comparator);
+
+            quickSort(sequence, low, pivotIndex - 1, comparator);
+            quickSort(sequence, pivotIndex + 1, high, comparator);
+        }
+    }
+
+    private int quickSortHelper(Object[] sequence, int low, int high, Comparator<T> comparator) {
+        T pivot = (T) sequence[high];
+        int j = low - 1;
+
+        for (int i = low; i < high; i++) {
+            if (comparator.compare((T) sequence[i], pivot) <= 0) {
+                j++;
+                Object temp = sequence[i];
+                sequence[i] = sequence[j];
+                sequence[j] = temp;
+            }
+        }
+
+        Object temp = sequence[j + 1];
+        sequence[j + 1] = sequence[high];
+        sequence[high] = temp;
+
+        return j + 1;
     }
 
     /**
@@ -148,22 +181,22 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
 
         if (isSorted()) {
             int left = 0;
-            int right = size;
+            int right = size - 1;
 
-            while (left < right) {
+            while (left <= right) {
                 int middle = (left + right) / 2;
-
                 int cmp = lastComparator.compare(getElementAt(middle), element);
+
                 if (cmp == 0)
                     return middle;
                 else if (cmp > 0)
-                    left = middle + 1;
+                    right = middle - 1;
                 else
-                    right = middle;
+                    left = middle + 1;
             }
         } else {
-            for (T t : this) {
-                if (t.equals(element))
+            for (int i = 0; i < size; i++) {
+                if (elements[i].equals(element))
                     return index;
 
                 index++;

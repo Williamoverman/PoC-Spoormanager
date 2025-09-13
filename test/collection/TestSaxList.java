@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
@@ -258,5 +259,42 @@ public class TestSaxList {
     @Test
     void GivenAList_WhenGettingIndexOfElement_ConfirmChangesAreCorrect() {
         assertEquals(4, list.getIndexOfElement("7a"));
+    }
+
+    @Test
+    void GivenANewList_WhenSorting_ThenShouldBeSorted() {
+        SaxList<Integer> newList = new SaxList<>();
+        //sort
+        newList.sort(Comparator.naturalOrder());
+
+        assertTrue(newList.isSorted());
+    }
+
+    @Test
+    void GivenANewListWithOneItem_WhenSorting_ThenShouldBeSorted() {
+        SaxList<Integer> newList = new SaxList<>();
+        newList.addElement(2);
+        //sort
+        newList.sort(Comparator.naturalOrder());
+
+        assertTrue(newList.isSorted());
+    }
+
+    @Test
+    void GivenANewList_WhenSorting_ConfirmChangesAreCorrect() {
+        SaxList<Integer> newList = new SaxList<>();
+        newList.addElement(2);
+        newList.addElement(7);
+        newList.addElement(1);
+        newList.addElement(3);
+
+        assertFalse(newList.isSorted());
+        assertEquals("[2, 7, 1, 3]",  newList.toString());
+
+        //sort
+        newList.sort(Comparator.naturalOrder());
+
+        assertTrue(newList.isSorted());
+        assertEquals("[1, 2, 3, 7]",  newList.toString());
     }
 }

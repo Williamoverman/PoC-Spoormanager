@@ -5,6 +5,7 @@ import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -265,5 +266,55 @@ public class TestSaxArrayList {
             assertEquals(value, list.removeElementAt(index));
         }
         assertEquals(0, list.getSize());
+    }
+
+    @Test
+    void GivenANewList_WhenCallingSort_ConfirmChangesAreCorrect() {
+        SaxArrayList<Integer> list = new SaxArrayList<>();
+        list.addElement(3);
+        list.addElement(7);
+        list.addElement(2);
+        list.addElement(9);
+        list.addElement(1);
+
+        assertFalse(list.isSorted());
+
+        list.sort(Comparator.naturalOrder());
+
+        assertTrue(list.isSorted());
+        assertEquals("[1, 2, 3, 7, 9]", list.toString());
+    }
+
+    @Test
+    void GivenAUnsortedList_WhenGettingFirstIndexOfElement_ConfirmChangesAreCorrect() {
+        assertEquals(0, list.getIndexOfElement("2"));
+    }
+
+    @Test
+    void GivenAUnsortedList_WhenGettingLastIndexOfElement_ConfirmChangesAreCorrect() {
+        assertEquals(4, list.getIndexOfElement("7a"));
+    }
+
+    @Test
+    void GivenAUnsortedList_WhenGettingIndexOfElement_ConfirmChangesAreCorrect() {
+        assertEquals(2, list.getIndexOfElement("a"));
+    }
+
+    @Test
+    void GivenASortedList_WhenGettingFirstIndexOfElement_ConfirmChangesAreCorrect() {
+        list.sort(Comparator.naturalOrder());
+        assertEquals(0, list.getIndexOfElement("2"));
+    }
+
+    @Test
+    void GivenASortedList_WhenGettingLastIndexOfElement_ConfirmChangesAreCorrect() {
+        list.sort(Comparator.naturalOrder());
+        assertEquals(4, list.getIndexOfElement("dd"));
+    }
+
+    @Test
+    void GivenASortedList_WhenGettingIndexOfElement_ConfirmChangesAreCorrect() {
+        list.sort(Comparator.naturalOrder());
+        assertEquals(3, list.getIndexOfElement("a"));
     }
 }
