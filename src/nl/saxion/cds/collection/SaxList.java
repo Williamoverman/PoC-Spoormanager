@@ -233,6 +233,14 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
         }
     }
 
+    /**
+     * Returns the index of the first occurrence of the specified element
+     * in this list, starting from the head.
+     *
+     * @param element the element whose index is to be determined
+     * @return the index of the specified element in the list
+     * @throws ElementNotFoundException if the specified element is not found
+     */
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
         int index = 0;
