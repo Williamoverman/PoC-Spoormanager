@@ -4,7 +4,6 @@ import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.NoSuchElementException;
 
 public class SaxList<T> implements SaxIndexedCollection<T> {
     private class Node {
@@ -213,7 +212,7 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
             if (current.next != null)
                 current.next.prev = current.prev;
 
-            // insert at beginning if search is null since element is smaller than every other element till now
+            // insert at beginning if search is null
             if (search == null) {
                 current.next = head;
                 current.prev = null;
@@ -270,7 +269,7 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
             @Override
             public T next() {
                 if (!hasNext())
-                    throw new NoSuchElementException();
+                    throw new ElementNotFoundException("No next element");
 
                 T data = current.data;
                 current = current.next;

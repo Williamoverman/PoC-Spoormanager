@@ -1,15 +1,12 @@
 package collection;
 
-import nl.saxion.cds.collection.SaxArrayList;
 import nl.saxion.cds.collection.SaxList;
 import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -221,7 +218,7 @@ public class TestSaxList {
     void GivenAEmptyList_WhenCallingIteratorNextOnEnd_ShouldThrowException() {
         SaxList<Integer> newList = new SaxList<>();
         Iterator<Integer> iterator = newList.iterator();
-        assertThrows(NoSuchElementException.class, iterator::next);
+        assertThrows(ElementNotFoundException.class, iterator::next);
     }
 
     @Test
