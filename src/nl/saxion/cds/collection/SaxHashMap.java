@@ -6,25 +6,40 @@ import nl.saxion.cds.collection.exceptions.KeyNotFoundException;
 import java.util.Iterator;
 
 public class SaxHashMap<K, T> implements SaxCollection<T> {
+    private class Item<K, T> {
+        K key;
+        T value;
+        Item<K, T> next;
+
+        public Item(K key, T value, Item<K, T> next) {
+            this.key = key;
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    private Item<K, T>[] items;
+    private int size;
+    private static final int DEFAULT_CAPACITY = 16;
 
     public SaxHashMap() {
-        // TODO: implement method
+        this(DEFAULT_CAPACITY);
     }
 
     public SaxHashMap(int capacity) {
-        // TODO: implement method
-
+        this.items = new Item[capacity];
+        this.size = 0;
     }
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return size;
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        items = new Item[items.length];
+        size = 0;
     }
 
     @IgnoreCoverage
@@ -46,7 +61,14 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @return if the key exists
      */
     public boolean containsKey(K key) {
-        // TODO: implement method
+        int index = hash(key);
+        Item<K, T> current = items[index];
+        while (current != null) {
+            if (current.key.equals(key))
+                return true;
+            current = current.next;
+        }
+
         return false;
     }
 
@@ -59,7 +81,14 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      */
 
     public T get(K key) {
-        // TODO: implement method
+        int index = hash(key);
+        Item<K, T> current = items[index];
+        while (current != null) {
+            if (current.key.equals(key))
+                return current.value;
+            current = current.next;
+        }
+
         throw new KeyNotFoundException(key.toString());
     }
 
@@ -72,7 +101,16 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @throws DuplicateKeyException if the key is already part of the collection
      */
     public void put(K key, T element) throws DuplicateKeyException {
-        // TODO: implement method
+        int index = hash(key);
+        Item<K, T> current = items[index];
+        while (current != null) {
+            if (current.key.equals(key))
+                throw new DuplicateKeyException(key.toString());
+            current = current.next;
+        }
+
+        items[index] = new Item<>(key, element, items[index]);
+        size++;
     }
 
     /**
@@ -83,7 +121,23 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @throws KeyNotFoundException if the key is not part oif the collection
      */
     public T remove(K key) throws KeyNotFoundException {
-        // TODO: implement method
+        int index = hash(key);
+        Item<K, T> current = items[index];
+        Item<K, T> prev = null;
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                if (prev == null)
+                    items[index] = current.next;
+                else
+                    prev.next = current.next;
+                size--;
+                return current.value;
+            }
+            prev = current;
+            current = current.next;
+        }
+
         throw new KeyNotFoundException(key.toString());
     }
 
@@ -93,23 +147,53 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @return a copy of an indexable collection of keys.
      */
     public SaxList<K> getKeys() {
-        // TODO: implement method
-        return null;
+        SaxList<K> keys = new SaxList<>();
+
+        for (Item<K, T> item : items) {
+            Item<K, T> current = item;
+            while (current != null) {
+                keys.addElement(current.key);
+                current = current.next;
+            }
+        }
+
+        return keys;
+    }
+
+    /**
+     * Calculates the index for the key
+     * @param key The key for which the index will be caluclated
+     * @return index
+     */
+    private int hash(K key) {
+        return Math.abs(key.hashCode() % items.length);
     }
 
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            private int currentIndex = 0;
+            private Item<K, T> currentNode = null;
+            private int currentSize = 0;
+
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+                return currentSize < size;
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                if (!hasNext())
+                    throw new IndexOutOfBoundsException();
+
+                while (currentNode == null && currentIndex < items.length) {
+                    currentNode = items[currentIndex++];
+                }
+
+                T value = currentNode.value;
+                currentNode = currentNode.next;
+                currentSize++;
+                return value;
             }
         };
     }

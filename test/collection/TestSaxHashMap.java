@@ -2,6 +2,9 @@ package collection;
 
 import nl.saxion.cds.collection.SaxHashMap;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestSaxHashMap {
     private SaxHashMap<Integer, String> testMap;
@@ -16,5 +19,10 @@ public class TestSaxHashMap {
         testMap.put(19, "nineteen");
         testMap.put(32, "thirty-two");
         testMap.put(54, "fifty-four");
+    }
+
+    @Test
+    void GivenANewHashMap_WhenCallingGetSize_ThenReturnTheNumberOfElements() {
+        assertEquals(5, testMap.getSize());
     }
 }
