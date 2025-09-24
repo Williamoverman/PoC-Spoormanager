@@ -43,8 +43,28 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
     @IgnoreCoverage
     @Override
     public String graphViz(String name) {
-        // TODO: implement method
-        return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("digraph DoublyLinkedList {\n");
+        sb.append("    node [shape=record];\n");
+        sb.append("    rankdir=LR;\n");
+
+        Node current = head;
+        int index = 0;
+
+        while (current != null) {
+            sb.append("    node").append(index)
+                    .append(" [label=\"").append(current.data).append("\"];\n");
+            current = current.next;
+            index++;
+        }
+
+        for (int i = 0; i < index - 1; i++) {
+            sb.append("    node").append(i).append(":next -> node").append(i + 1).append(":prev;\n");
+            sb.append("    node").append(i + 1).append(":prev -> node").append(i).append(":next;\n");
+        }
+
+        sb.append("}\n");
+        return sb.toString();
     }
 
     @Override

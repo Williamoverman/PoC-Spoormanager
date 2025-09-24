@@ -74,6 +74,7 @@ public class TestSaxStack {
     @Test
     void GivenAStack_WhenUsingGetSize_ConfirmChangesAreCorrect() {
         assertEquals(5, stack.getSize());
+        System.out.println(stack.graphViz());
 
         // clear
         stack.clear();

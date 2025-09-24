@@ -71,6 +71,7 @@ public class TestSaxQueue {
     @Test
     void GivenAQueue_WhenUsingGetSize_ConfirmChangesAreCorrect() {
         assertEquals(5, queue.getSize());
+        System.out.println(queue.graphViz());
 
         // clear
         queue.clear();

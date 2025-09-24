@@ -27,6 +27,7 @@ public class TestSaxList {
     @Test
     void GivenAList_WhenCallingGetSize_ThenReturnTheNumberOfElements() {
         assertEquals(5, list.getSize());
+        System.out.println(list.graphViz());
     }
 
     @Test

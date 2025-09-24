@@ -140,15 +140,15 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
     }
 
     /**
-     * Sorts part of the array with the QuickSort method.
+     * Sorts parts of the array with the QuickSort method.
      * QuickSort puts all smaller elements on the left side of a pivot,
      * and all bigger elements on the right side.
-     * It then repeats this until the whole array is sorted.
+     * repeats this until the whole array is sorted.
      *
      * @param sequence   the array to sort
      * @param low        first index of the part to sort
      * @param high       last index of the part to sort
-     * @param comparator compares two elements (smaller, equal, bigger)
+     * @param comparator the comparator needed for comparing
      */
     private void quickSort(Object[] sequence, int low, int high, Comparator<T> comparator) {
         if (low < high) {
@@ -160,11 +160,11 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
     }
 
     /**
-     * Splits the array around a pivot element.
-     * Smaller or equal values go left, bigger values go right.
-     * The pivot ends up in the correct position.
+     * Splits the array at the pivot element.
+     * Smaller or equal values go left, others go right.
+     * The pivot also ends up in the correct position.
      *
-     * @param sequence   the array to split
+     * @param sequence   the splitter array
      * @param low        first index
      * @param high       last index (pivot position)
      * @param comparator compares two elements
