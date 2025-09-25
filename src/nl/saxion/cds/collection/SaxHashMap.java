@@ -2,6 +2,7 @@ package nl.saxion.cds.collection;
 
 import nl.saxion.cds.collection.exceptions.DuplicateKeyException;
 import nl.saxion.cds.collection.exceptions.KeyNotFoundException;
+import nl.saxion.cds.collection.exceptions.NullNotAllowedException;
 
 import java.util.Iterator;
 
@@ -79,7 +80,6 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @return the element mapped to the key
      * @throws KeyNotFoundException if the key is not part of the collection
      */
-
     public T get(K key) {
         int index = hash(key);
         Item<K, T> current = items[index];
@@ -166,6 +166,9 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      * @return index
      */
     private int hash(K key) {
+        if (key == null)
+            throw new NullNotAllowedException();
+
         return Math.abs(key.hashCode() % items.length);
     }
 
