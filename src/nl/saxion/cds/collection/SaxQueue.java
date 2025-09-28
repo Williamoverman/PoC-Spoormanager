@@ -5,39 +5,44 @@ import nl.saxion.cds.collection.exceptions.EmptyCollectionException;
 import java.util.Iterator;
 
 public class SaxQueue<T> implements SaxOrderedCollection<T> {
+    private final SaxList<T> list = new SaxList<>();
+
+    // Add last in list since its a queue
     @Override
     public void push(T value) {
-        // TODO: implement method
+        list.addElement(value);
     }
 
     @Override
     public T pop() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if (list.getSize() == 0)
+            throw new EmptyCollectionException();
+
+        return list.removeElementAt(0);
     }
 
     @Override
     public T peek() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if (list.getSize() == 0)
+            throw new EmptyCollectionException();
+
+        return list.getElementAt(0);
     }
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return list.getSize();
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        list.clear();
     }
 
     @IgnoreCoverage
     @Override
     public String graphViz(String name) {
-        // TODO: implement method
-        return "";
+        return list.graphViz(name);
     }
 
     @Override
@@ -48,16 +53,19 @@ public class SaxQueue<T> implements SaxOrderedCollection<T> {
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            private int index = 0;
+
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+                return index < list.getSize();
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                if (!hasNext())
+                    throw new IndexOutOfBoundsException();
+
+                return list.getElementAt(index++);
             }
         };
     }

@@ -2,7 +2,6 @@ package nl.saxion.cds.csv;
 
 import nl.saxion.cds.application.Coordinate;
 import nl.saxion.cds.application.Station;
-import nl.saxion.cds.application.enums.StationType;
 import nl.saxion.cds.collection.SaxList;
 
 import java.io.File;

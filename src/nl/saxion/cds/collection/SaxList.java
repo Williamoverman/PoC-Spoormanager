@@ -4,7 +4,6 @@ import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.NoSuchElementException;
 
 public class SaxList<T> implements SaxIndexedCollection<T> {
     private class Node {
@@ -44,8 +43,28 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
     @IgnoreCoverage
     @Override
     public String graphViz(String name) {
-        // TODO: implement method
-        return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("digraph DoublyLinkedList {\n");
+        sb.append("    node [shape=record];\n");
+        sb.append("    rankdir=LR;\n");
+
+        Node current = head;
+        int index = 0;
+
+        while (current != null) {
+            sb.append("    node").append(index)
+                    .append(" [label=\"").append(current.data).append("\"];\n");
+            current = current.next;
+            index++;
+        }
+
+        for (int i = 0; i < index - 1; i++) {
+            sb.append("    node").append(i).append(":next -> node").append(i + 1).append(":prev;\n");
+            sb.append("    node").append(i + 1).append(":prev -> node").append(i).append(":next;\n");
+        }
+
+        sb.append("}\n");
+        return sb.toString();
     }
 
     @Override
@@ -213,7 +232,7 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
             if (current.next != null)
                 current.next.prev = current.prev;
 
-            // insert at beginning if search is null since element is smaller than every other element till now
+            // insert at beginning if search is null
             if (search == null) {
                 current.next = head;
                 current.prev = null;
@@ -233,6 +252,14 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
         }
     }
 
+    /**
+     * Returns the index of the first specified element found
+     * in this list, starting from the head.
+     *
+     * @param element the element we want to find
+     * @return the index of the first specified element in the list
+     * @throws ElementNotFoundException if the specified element is not found
+     */
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
         int index = 0;
@@ -262,7 +289,7 @@ public class SaxList<T> implements SaxIndexedCollection<T> {
             @Override
             public T next() {
                 if (!hasNext())
-                    throw new NoSuchElementException();
+                    throw new ElementNotFoundException("No next element");
 
                 T data = current.data;
                 current = current.next;

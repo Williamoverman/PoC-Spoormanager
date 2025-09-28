@@ -139,6 +139,17 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
         quickSort(elements, 0, size - 1, comparator);
     }
 
+    /**
+     * Sorts parts of the array with the QuickSort method.
+     * QuickSort puts all smaller elements on the left side of a pivot,
+     * and all bigger elements on the right side.
+     * repeats this until the whole array is sorted.
+     *
+     * @param sequence   the array to sort
+     * @param low        first index of the part to sort
+     * @param high       last index of the part to sort
+     * @param comparator the comparator needed for comparing
+     */
     private void quickSort(Object[] sequence, int low, int high, Comparator<T> comparator) {
         if (low < high) {
             int pivotIndex = quickSortHelper(sequence, low, high, comparator);
@@ -148,6 +159,17 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
         }
     }
 
+    /**
+     * Splits the array at the pivot element.
+     * Smaller or equal values go left, others go right.
+     * The pivot also ends up in the correct position.
+     *
+     * @param sequence   the splitter array
+     * @param low        first index
+     * @param high       last index (pivot position)
+     * @param comparator compares two elements
+     * @return the index of the pivot after splitting
+     */
     private int quickSortHelper(Object[] sequence, int low, int high, Comparator<T> comparator) {
         T pivot = (T) sequence[high];
         int j = low - 1;
