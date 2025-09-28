@@ -15,7 +15,20 @@ import java.util.Iterator;
  * @param <T> the type of elements to store
  */
 public class SaxBinarySearchTree<T> implements SaxCollection<T> {
+    private class Node {
+        T data;
+        Node left, right;
+        int height;
+
+        Node(T data) {
+            this.data = data;
+            this.height = 0;
+        }
+    }
+
     private final Comparator<T> comparator;
+    private Node root;
+    private int size;
 
     /**
      * Create a SaxBinarySearchTree
@@ -24,19 +37,21 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      */
     public SaxBinarySearchTree(Comparator<T> comparator) {
         this.comparator = comparator;
+        this.root = null;
+        this.size = 0;
     }
 
     // *** SaxCollection methods ***
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return size;
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        root = null;
+        size = 0;
     }
 
     @IgnoreCoverage
@@ -69,7 +84,24 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
     }
 
     public void add(T element) throws NullNotAllowedException {
-        // TODO: implement method
+        if (element == null)
+            throw new NullNotAllowedException();
+
+        root = addHelper(root, element);
+        size++;
+    }
+
+    private Node addHelper(Node current, T element) {
+        if (current == null)
+            return new Node(element);
+
+        if (comparator.compare(element, current.data) <= 0)
+            current.left = addHelper(current.left, element);
+        else
+            current.right = addHelper(current.right, element);
+
+        updateHeight(current);
+        return balance(current);
     }
 
     /**
@@ -99,8 +131,7 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      * @return counted edges
      */
     public int getHeight() {
-        // TODO: implement method
-        return 0;
+        return root.height;
     }
 
     /**
@@ -112,5 +143,37 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
     public boolean isBalanced() {
         // TODO: implement method
         return false;
+    }
+
+    private int getBalance(Node current) {
+        return current.left.height - current.right.height;
+    }
+
+    private void updateHeight(Node current) {
+        if (current != null)
+            current.height = Math.max(current.left.height, current.right.height) + 1;
+    }
+
+    private Node balance(Node current) {
+        int balance = getBalance(current);
+
+        if (balance > 1) {
+            if (getBalance(current.left) < 0) // left right case
+                current.left = rotateLeft(current.left);
+            return rotateRight(current); // left left case
+        } else if (balance < -1) {
+            if (getBalance(current.right) > 0) // right left case
+                current.right = rotateRight(current.right);
+            return rotateLeft(current); // right right case
+        }
+        return current;
+    }
+
+    private Node rotateLeft(Node current) {
+
+    }
+
+    private Node rotateRight(Node current) {
+
     }
 }
