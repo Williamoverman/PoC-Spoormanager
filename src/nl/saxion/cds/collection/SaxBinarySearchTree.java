@@ -41,8 +41,6 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         this.size = 0;
     }
 
-    // *** SaxCollection methods ***
-
     @Override
     public int getSize() {
         return size;
@@ -53,7 +51,6 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         root = null;
         size = 0;
     }
-
 
     @IgnoreCoverage
     @Override
@@ -122,6 +119,12 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         };
     }
 
+    /**
+     * Adds the provided element to the tree
+     *
+     * @param element element to add
+     * @throws NullNotAllowedException if element is null
+     */
     public void add(T element) throws NullNotAllowedException {
         if (element == null)
             throw new NullNotAllowedException();
@@ -245,7 +248,7 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      * @param current the node to count height from
      * @return counted edges
      */
-    public int getHeight(Node current) {
+    private int getHeight(Node current) {
         return current == null ? -1 : current.height;
     }
 
@@ -266,7 +269,7 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      * @param current current node
      * @return true or false based on if the tree is balanced or not
      */
-    public boolean isBalancedHelper(Node current) {
+    private boolean isBalancedHelper(Node current) {
         if (current == null)
             return true;
 
