@@ -15,13 +15,12 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return arrayList.getSize();
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        arrayList.clear();
     }
 
     @IgnoreCoverage
@@ -38,7 +37,13 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
 
     @Override
     public void push(T element) {
-        // TODO: implement method
+        int currentIndex = arrayList.getSize();
+        arrayList.addElement(element);
+
+        while (currentIndex > 0 && comparator.compare(arrayList.getElementAt(currentIndex), arrayList.getElementAt(parentPos(currentIndex))) < 0) {
+            swap(currentIndex, parentPos(currentIndex));
+            currentIndex = parentPos(currentIndex);
+        }
     }
 
     /**
@@ -48,14 +53,18 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
      */
     @Override
     public T pop() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if (arrayList.getSize() == 0)
+            throw new EmptyCollectionException();
+
+        return null;
     }
 
     @Override
     public T peek() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if (arrayList.getSize() == 0)
+            throw new EmptyCollectionException();
+
+        return arrayList.getElementAt(0);
     }
 
     @Override
@@ -73,5 +82,23 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
                 throw new IndexOutOfBoundsException();
             }
         };
+    }
+
+    private void swap(int i, int j) {
+        T temp = arrayList.getElementAt(i);
+        arrayList.setElementAt(arrayList.getElementAt(j), i);
+        arrayList.setElementAt(temp, j);
+    }
+
+    private int leftChildPos(int i) {
+        return 2 * i + 1;
+    }
+
+    private int rightChildPos(int i) {
+        return 2 * i + 2;
+    }
+
+    private int parentPos(int i) {
+        return (i - 1) / 2;
     }
 }
