@@ -12,3 +12,6 @@ https://codingtechroom.com/question/implement-custom-hashmap-java
 
 referentie avl tree
 https://claude.ai/share/ec966d81-a9c8-4f67-96af-0f2d296324d2
+
+referentie heap
+https://www.geeksforgeeks.org/java/heap-implementation-in-java/
