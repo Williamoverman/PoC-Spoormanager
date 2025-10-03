@@ -141,9 +141,9 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
     }
 
     /**
-     * Calculates the index of the left child of a given node
+     * Calculates the index of the left child of a given index
      *
-     * @param i index of the parent node
+     * @param i index of the parent
      * @return index of the left child
      */
     private int leftChildPos(int i) {
@@ -151,9 +151,9 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
     }
 
     /**
-     * Calculates the index of the right child of a given node
+     * Calculates the index of the right child of a given index
      *
-     * @param i index of the parent node
+     * @param i index of the parent
      * @return index of right child
      */
     private int rightChildPos(int i) {

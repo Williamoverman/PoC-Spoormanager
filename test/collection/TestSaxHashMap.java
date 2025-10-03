@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestSaxHashMap {
     private SaxHashMap<Integer, String> testMap;
+    private SaxHashMap<Integer, String> newMap;
 
     @BeforeEach
     void createTestHashMap() {
@@ -29,14 +30,14 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMapWithCapacity_WhenCallingGetSize_ThenReturnTheNumberOfElements() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>(2);
+        newMap = new SaxHashMap<>(2);
         assertNotNull(newMap);
         assertEquals(0, newMap.getSize());
     }
 
     @Test
     void GivenANewHashMapWithoutCapacity_WhenCallingGetSize_ThenReturnTheNumberOfElements() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>();
+        newMap = new SaxHashMap<>();
         assertNotNull(newMap);
         assertEquals(0, newMap.getSize());
     }
@@ -105,7 +106,7 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMap_WhenPuttingNullKey_ThenShouldThrowException() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>();
+        newMap = new SaxHashMap<>();
         assertThrows(NullNotAllowedException.class, () -> newMap.put(null, null));
         assertEquals(0, newMap.getSize());
     }
@@ -126,7 +127,7 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMap_WhenCallingRemoveWithHashCollision_ConfirmChangesAreCorrect() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>();
+        newMap = new SaxHashMap<>();
 
         newMap.put(33, "thirty-three");
         newMap.put(22, "twenty-two"); // this one collides with 33
@@ -156,7 +157,7 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMap_WhenCallingGetKeys_ThenShouldReturnNoKeys() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>(2);
+        newMap = new SaxHashMap<>(2);
         SaxList<Integer> result;
         result = newMap.getKeys();
 
@@ -165,7 +166,7 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMap_WhenHashCollisionsHappen_ConfirmChangesAreCorrect() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>();
+        newMap = new SaxHashMap<>();
 
         newMap.put(22, "twenty-two");
         newMap.put(33, "thirty-three"); // this one collides with 22
@@ -196,7 +197,7 @@ public class TestSaxHashMap {
 
     @Test
     void GivenANewHashMap_WhenIteratingThroughMap_ThenShouldThrowException() {
-        SaxHashMap<Integer, String> newMap = new SaxHashMap<>();
+        newMap = new SaxHashMap<>();
         Iterator<String> iterator = newMap.iterator();
 
         assertThrows(IndexOutOfBoundsException.class, iterator::next);

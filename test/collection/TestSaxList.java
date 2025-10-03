@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestSaxList {
     private SaxList<String> list;
+    private SaxList<Integer> newList;
 
     @BeforeEach
     void createExampleList() {
@@ -22,6 +23,8 @@ public class TestSaxList {
         list.addElement("a");
         list.addElement("dd");
         list.addElement("7a");
+
+        newList = new SaxList<>();
     }
 
     @Test
@@ -57,7 +60,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewList_WhenAddingOneElement_ThenElementShouldBeBothHeadAndTail() {
-        SaxList<Integer> newList = new SaxList<>();
         newList.addElement(1);
         assertEquals(1, newList.getSize());
         assertEquals(1, newList.getLastElement());
@@ -146,7 +148,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewList_WhenGettingLastElementWithEmptyList_ThenShouldThrowException() {
-        SaxList<Integer> newList = new SaxList<>();
         assertThrows(IndexOutOfBoundsException.class, newList::getLastElement);
     }
 
@@ -184,7 +185,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewListWithOneElement_WhenRemovingElementAt_ConfirmChangesAreCorrect() {
-        SaxList<Integer> newList = new SaxList<>();
         newList.addElement(1);
 
         assertEquals(1, newList.removeElementAt(0));
@@ -194,7 +194,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewListWithOneElement_WhenCheckingIfSorted_ThenShouldReturnTrue() {
-        SaxList<Integer> newList = new SaxList<>(); // new list
         assertTrue(newList.isSorted()); // empty list is considered sorted
         newList.addElement(1); // add 1 element
         assertTrue(newList.isSorted());
@@ -202,7 +201,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewList_WhenCheckingIfSorted_ThenShouldReturnTrue() {
-        SaxList<Integer> newList = new SaxList<>();
         newList.addElement(1);
         newList.addElement(2);
         newList.addElement(3);
@@ -217,7 +215,6 @@ public class TestSaxList {
 
     @Test
     void GivenAEmptyList_WhenCallingIteratorNextOnEnd_ShouldThrowException() {
-        SaxList<Integer> newList = new SaxList<>();
         Iterator<Integer> iterator = newList.iterator();
         assertThrows(ElementNotFoundException.class, iterator::next);
     }
@@ -261,7 +258,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewList_WhenSorting_ThenShouldBeSorted() {
-        SaxList<Integer> newList = new SaxList<>();
         //sort
         newList.sort(Comparator.naturalOrder());
 
@@ -270,7 +266,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewListWithOneItem_WhenSorting_ThenShouldBeSorted() {
-        SaxList<Integer> newList = new SaxList<>();
         newList.addElement(2);
         //sort
         newList.sort(Comparator.naturalOrder());
@@ -280,7 +275,6 @@ public class TestSaxList {
 
     @Test
     void GivenANewList_WhenSorting_ConfirmChangesAreCorrect() {
-        SaxList<Integer> newList = new SaxList<>();
         newList.addElement(2);
         newList.addElement(7);
         newList.addElement(1);

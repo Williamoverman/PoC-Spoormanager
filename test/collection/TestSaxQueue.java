@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestSaxQueue {
     private SaxQueue<Integer> queue;
+    private SaxQueue<Integer> newQueue;
 
     @BeforeEach
     public void setup() {
@@ -21,6 +22,8 @@ public class TestSaxQueue {
         queue.push(3);
         queue.push(4);
         queue.push(5);
+
+        newQueue = new SaxQueue<>();
     }
 
     @Test
@@ -33,8 +36,6 @@ public class TestSaxQueue {
 
     @Test
     void GivenANewQueue_WhenUsingPop_ThenShouldThrowException() {
-        SaxQueue<Integer> newQueue = new SaxQueue<>();
-
         assertThrows(EmptyCollectionException.class, newQueue::pop);
     }
 
@@ -53,8 +54,6 @@ public class TestSaxQueue {
 
     @Test
     void GivenANewQueue_WhenUsingPeek_ThenShouldThrowException() {
-        SaxQueue<Integer> newQueue = new SaxQueue<>();
-
         assertThrows(EmptyCollectionException.class, newQueue::peek);
     }
 
@@ -92,8 +91,6 @@ public class TestSaxQueue {
 
     @Test
     void GivenANewQueue_WhenIteratorNextIsCalled_ShouldThrowException() {
-        SaxQueue<Integer> newQueue = new SaxQueue<>();
-
         Iterator<Integer> iterator = newQueue.iterator();
 
         assertThrows(IndexOutOfBoundsException.class, iterator::next);
