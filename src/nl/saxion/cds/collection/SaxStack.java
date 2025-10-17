@@ -77,21 +77,6 @@ public class SaxStack<T> implements SaxOrderedCollection<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return new Iterator<>() {
-            private int index = 0;
-
-            @Override
-            public boolean hasNext() {
-                return index < list.getSize();
-            }
-
-            @Override
-            public T next() {
-                if (!hasNext())
-                    throw new IndexOutOfBoundsException();
-
-                return list.getElementAt(index++);
-            }
-        };
+        return list.iterator();
     }
 }

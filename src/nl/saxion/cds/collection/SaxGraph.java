@@ -21,7 +21,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
      */
     @Override
     public int getSize() {
-        // TODO: implement method
+        // TODO: implement
         return 0;
     }
 

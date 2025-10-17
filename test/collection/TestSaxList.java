@@ -279,14 +279,18 @@ public class TestSaxList {
         newList.addElement(7);
         newList.addElement(1);
         newList.addElement(3);
+        newList.addElement(12);
+        newList.addElement(4);
+        newList.addElement(15);
+        newList.addElement(59);
 
         assertFalse(newList.isSorted());
-        assertEquals("[2, 7, 1, 3]",  newList.toString());
+        assertEquals("[2, 7, 1, 3, 12, 4, 15, 59]",  newList.toString());
 
         //sort
         newList.sort(Comparator.naturalOrder());
 
         assertTrue(newList.isSorted());
-        assertEquals("[1, 2, 3, 7]",  newList.toString());
+        assertEquals("[1, 2, 3, 4, 7, 12, 15, 59]",  newList.toString());
     }
 }

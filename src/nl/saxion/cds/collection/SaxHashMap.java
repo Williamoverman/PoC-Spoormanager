@@ -21,10 +21,9 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
 
     private Item<K, T>[] items;
     private int size;
-    private static final int DEFAULT_CAPACITY = 16;
 
     public SaxHashMap() {
-        this(DEFAULT_CAPACITY);
+        this(16);
     }
 
     public SaxHashMap(int capacity) {

@@ -1,6 +1,7 @@
 package collection;
 
 import nl.saxion.cds.collection.SaxStack;
+import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import nl.saxion.cds.collection.exceptions.EmptyCollectionException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -96,7 +97,7 @@ public class TestSaxStack {
     void GivenANewStack_WhenIteratorNextIsCalled_ShouldThrowException() {
         Iterator<Integer> iterator = newStack.iterator();
 
-        assertThrows(IndexOutOfBoundsException.class, iterator::next);
+        assertThrows(ElementNotFoundException.class, iterator::next);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package collection;
 
 import nl.saxion.cds.collection.SaxQueue;
+import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import nl.saxion.cds.collection.exceptions.EmptyCollectionException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,7 +94,7 @@ public class TestSaxQueue {
     void GivenANewQueue_WhenIteratorNextIsCalled_ShouldThrowException() {
         Iterator<Integer> iterator = newQueue.iterator();
 
-        assertThrows(IndexOutOfBoundsException.class, iterator::next);
+        assertThrows(ElementNotFoundException.class, iterator::next);
     }
 
     @Test
