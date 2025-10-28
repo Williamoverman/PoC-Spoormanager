@@ -8,6 +8,7 @@ import java.util.Iterator;
  * @param <V> type of the nodes in the graph
  */
 public class SaxGraph<V> implements SaxCollection<V> {
+    private final SaxHashMap<V, SaxList<DirectedEdge>> graph = new SaxHashMap<>();
 
     @Override
     public String toString() {
@@ -21,13 +22,12 @@ public class SaxGraph<V> implements SaxCollection<V> {
      */
     @Override
     public int getSize() {
-        // TODO: implement
-        return 0;
+        return graph.getSize();
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        graph.clear();
     }
 
     @IgnoreCoverage
@@ -44,25 +44,12 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @return a list of edges which originate from the node with the given element
      */
     public SaxList<DirectedEdge> getEdges(V element) {
-        // TODO: implement method
-        return null;
+        return graph.get(element);
     }
 
     @Override
     public Iterator<V> iterator() {
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                // TODO: implement method
-                return false;
-            }
-
-            @Override
-            public V next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
-            }
-        };
+        return graph.getKeys().iterator();
     }
 
     /**
@@ -74,7 +61,8 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if fromValue or toValue is null
      */
     public void addEdgeBidirectional(V fromValue, V toValue, double weight) throws IllegalArgumentException {
-        // TODO: implement method
+        addEdge(fromValue, toValue, weight);
+        addEdge(toValue, fromValue, weight);
     }
 
     /**
@@ -89,16 +77,28 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if fromValue or toValue is null
      */
     public void addEdge(V fromValue, V toValue, double weight) throws IllegalArgumentException {
-        // TODO: implement method
-        throw new IllegalArgumentException();
+        if (fromValue == null || toValue == null)
+            throw new IllegalArgumentException();
+
+        if (!graph.containsKey(fromValue))
+            graph.put(fromValue, new SaxList<>());
+        if (!graph.containsKey(toValue))
+            graph.put(toValue, new SaxList<>());
+
+        graph.get(fromValue).addElement(new DirectedEdge(fromValue, toValue, weight));
     }
 
     /**
      * @return the total weight of (ALL) edges of the graph
      */
     public double getTotalWeight() {
-        // TODO: implement method
-        return 0.0;
+        double totalWeight = 0.0;
+        for (SaxList<DirectedEdge> edges : graph) {
+            for (DirectedEdge edge : edges) {
+                totalWeight += edge.weight();
+            }
+        }
+        return totalWeight;
     }
 
     /**
@@ -136,8 +136,22 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if startNode is null or startNode or endNode are not part of this graph
      */
     public SaxList<SaxGraph<V>.DirectedEdge> depthFirstSearch(V startNode, V endNode) throws IllegalArgumentException {
-        // TODO: implement method
-        throw new IllegalArgumentException();
+        if (startNode == null || !graph.containsKey(startNode) || (endNode != null && !graph.containsKey(endNode)))
+            throw new IllegalArgumentException();
+
+        SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        SaxList<DirectedEdge> paths = new SaxList<>();
+        SaxStack<V> stack = new SaxStack<V>();
+        stack.push(startNode);
+
+        while (stack.getSize() > 0) {
+            V node = stack.pop();
+            if (!visited.containsKey(node)) {
+                visited.put(node, true);
+            }
+        }
+
+        return paths;
     }
 
     /**
@@ -146,8 +160,13 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @return all edges in this graph
      */
     public SaxList<SaxGraph<V>.DirectedEdge> getEdges() {
-        // TODO: implement method
-        return null;
+        SaxList<DirectedEdge> totalEdges = new SaxList<>();
+        for (SaxList<DirectedEdge> edges : graph) {
+            for (DirectedEdge edge : edges) {
+                totalEdges.addElement(edge);
+            }
+        }
+        return totalEdges;
     }
 
     /**
@@ -196,39 +215,40 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * A directed edge in the graph.
      */
     public final class DirectedEdge {
+        private final V from;
+        private final V to;
+        private final double weight;
+
         /**
          * @param from   from node
          * @param to     to node
          * @param weight weight
          */
         DirectedEdge(V from, V to, double weight) {
-            // TODO: implement method
+            this.from = from;
+            this.to = to;
+            this.weight = weight;
         }
 
         public int compare(DirectedEdge o2) {
-            // TODO: implement method
-            return 0;
+            return Double.compare(this.weight, o2.weight);
         }
 
         public V from() {
-            // TODO: implement method
-            return null;
+            return this.from;
         }
 
         public V to() {
-            // TODO: implement method
-            return null;
+            return this.to;
         }
 
         public double weight() {
-            // TODO: implement method
-            return 0.0;
+            return this.weight;
         }
 
         @Override
         public String toString() {
-            // TODO: implement method
-            return "";
+            return from + " -> " + to + " ( " + weight + " )";
         }
     }
 }
