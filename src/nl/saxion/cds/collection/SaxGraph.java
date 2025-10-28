@@ -123,8 +123,28 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if startNode is null
      */
     public SaxList<SaxGraph<V>.DirectedEdge> depthFirstTraversal(V startNode) throws IllegalArgumentException {
-        // TODO: implement method
-        throw new IllegalArgumentException();
+        if (startNode == null || !graph.containsKey(startNode))
+            throw new IllegalArgumentException();
+
+        SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        SaxList<DirectedEdge> paths = new SaxList<>();
+        SaxStack<V> stack = new SaxStack<>();
+        stack.push(startNode);
+
+        while (stack.getSize() > 0) {
+            V node = stack.pop();
+            if (!visited.containsKey(node)) {
+                visited.put(node, true);
+                for (DirectedEdge edge : graph.get(node)) {
+                    if (!visited.containsKey(edge.to())) {
+                        paths.addElement(edge);
+                        stack.push(edge.to);
+                    }
+                }
+            }
+        }
+
+        return paths;
     }
 
     /**
@@ -142,17 +162,30 @@ public class SaxGraph<V> implements SaxCollection<V> {
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<V>();
+        SaxHashMap<V, V> parentsTracking = new SaxHashMap<>();
         stack.push(startNode);
+        parentsTracking.put(startNode, null);
 
         while (stack.getSize() > 0) {
             V node = stack.pop();
             if (!visited.containsKey(node)) {
                 visited.put(node, true);
+                if (node.equals(endNode))
+                    break;
+                for (DirectedEdge edge : graph.get(node)) {
+                    if (!visited.containsKey(edge.to())) {
+                        paths.addElement(edge);
+                        stack.push(edge.to);
+                        parentsTracking.put(edge.to, node);
+                    }
+                }
             }
         }
 
         return paths;
     }
+
+    private
 
     /**
      * Return a list of all edges.
