@@ -126,16 +126,20 @@ public class SaxGraph<V> implements SaxCollection<V> {
         if (startNode == null || !graph.containsKey(startNode))
             throw new IllegalArgumentException();
 
+        // keep track of visited
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        // all paths to save
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<>();
         stack.push(startNode);
 
         while (stack.getSize() > 0) {
             V node = stack.pop();
+            // check if the node is not in visited
             if (!visited.containsKey(node)) {
                 visited.put(node, true);
                 for (DirectedEdge edge : graph.get(node)) {
+                    // only add if to node is not visited
                     if (!visited.containsKey(edge.to())) {
                         paths.addElement(edge);
                         stack.push(edge.to);
@@ -156,27 +160,41 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if startNode is null or startNode or endNode are not part of this graph
      */
     public SaxList<SaxGraph<V>.DirectedEdge> depthFirstSearch(V startNode, V endNode) throws IllegalArgumentException {
-        if (startNode == null || !graph.containsKey(startNode) || (endNode != null && !graph.containsKey(endNode)))
+        if (endNode == null)
+            return depthFirstTraversal(startNode);
+
+        if (startNode == null || !graph.containsKey(endNode) || !graph.containsKey(startNode))
             throw new IllegalArgumentException();
 
+        // keep track of visited
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        // paths to return
         SaxList<DirectedEdge> paths = new SaxList<>();
-        SaxStack<V> stack = new SaxStack<V>();
+        SaxStack<V> stack = new SaxStack<>();
+        // parent tracking so we can reverse this using the endnode to get the best path
         SaxHashMap<V, V> parentsTracking = new SaxHashMap<>();
         stack.push(startNode);
         parentsTracking.put(startNode, null);
 
         while (stack.getSize() > 0) {
             V node = stack.pop();
+            // only if node is not visited yet
             if (!visited.containsKey(node)) {
                 visited.put(node, true);
-                if (node.equals(endNode))
+                // reconstruct if we are at endnode using the parentstracking
+                if (node.equals(endNode)) {
+                    paths = pathReconstructor(parentsTracking, node);
                     break;
+                }
+
+                // iterate through the edges
                 for (DirectedEdge edge : graph.get(node)) {
+                    // only add if to node has not been visited yet
                     if (!visited.containsKey(edge.to())) {
-                        paths.addElement(edge);
                         stack.push(edge.to);
-                        parentsTracking.put(edge.to, node);
+                        // only add parent if this to node does not have a parent yet
+                        if (!parentsTracking.containsKey(edge.to()))
+                            parentsTracking.put(edge.to, node);
                     }
                 }
             }
@@ -185,7 +203,34 @@ public class SaxGraph<V> implements SaxCollection<V> {
         return paths;
     }
 
-    private
+    private SaxList<DirectedEdge> pathReconstructor(SaxHashMap<V, V> parentsTracked, V endNode) {
+        // to not bother reversing it
+        SaxStack<DirectedEdge> stack = new SaxStack<>();
+        V current = endNode;
+
+        // loop till we hit the startnode again (parent for startnode is null)
+        while (parentsTracked.get(current) != null) {
+            // get parent of current node
+            V parent = parentsTracked.get(current);
+            // iterate over edges for parent
+            for (DirectedEdge edge : graph.get(parent)) {
+                // add edge if to node equals current node
+                if (edge.to().equals(current)) {
+                    stack.push(edge);
+                    break;
+                }
+            }
+
+            current = parent;
+        }
+
+        // put stack in the list
+        SaxList<DirectedEdge> paths = new SaxList<>();
+        while (stack.getSize() > 0) {
+            paths.addElement(stack.pop());
+        }
+        return paths;
+    }
 
     /**
      * Return a list of all edges.
