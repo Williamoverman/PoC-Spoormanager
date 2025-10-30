@@ -1,5 +1,6 @@
 package nl.saxion.cds.collection;
 
+import java.util.Comparator;
 import java.util.Iterator;
 
 /**
@@ -33,8 +34,26 @@ public class SaxGraph<V> implements SaxCollection<V> {
     @IgnoreCoverage
     @Override
     public String graphViz(String name) {
-        // TODO: implement method
-        return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("digraph ").append(name).append(" {\n");
+
+        // nodes
+        for (V node : graph.getKeys()) {
+            sb.append("  \"").append(node).append("\";\n");
+        }
+        sb.append("\n");
+
+        // edges
+        for (SaxList<DirectedEdge> list : graph) {
+            for (DirectedEdge e : list) {
+                sb.append("  \"").append(e.from())
+                        .append("\" -> \"").append(e.to())
+                        .append("\" [label=\"").append(e.weight()).append("\"];\n");
+            }
+        }
+
+        sb.append("}\n");
+        return sb.toString();
     }
 
     /**
@@ -111,8 +130,67 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if startNode is null or not part of the graph
      */
     public SaxGraph<V> shortestPathsDijkstra(V startNode) throws IllegalArgumentException {
-        // TODO: implement method
-        throw new IllegalArgumentException();
+        if (startNode == null || !graph.containsKey(startNode))
+            throw new IllegalArgumentException();
+
+        SaxHashMap<V, Double> distances = new SaxHashMap<>();
+        SaxHashMap<V, V> parents = new SaxHashMap<>();
+        SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance));
+
+        // initialize distances
+        distances.put(startNode, 0.0);
+        for (V node : graph.getKeys()) {
+            if (node != startNode)
+                distances.put(node, Double.POSITIVE_INFINITY);
+        }
+
+        minHeap.push(new NodeDistance<>(startNode, 0.0));
+        while (minHeap.getSize() > 0) {
+            NodeDistance<V> current = minHeap.pop();
+            V currentNode = current.node();
+
+            if (visited.containsKey(currentNode))
+                continue;
+
+            visited.put(currentNode, true);
+
+            for (DirectedEdge edge : graph.get(currentNode)) {
+                // calculate new distance
+                double newDistance = distances.get(currentNode) + edge.weight();
+                if (newDistance < distances.get(edge.to())) {
+                    // remove then put since i cant update it otherwise
+                    distances.remove(edge.to());
+                    distances.put(edge.to(), newDistance);
+
+                    // remove and update parent
+                    if (parents.containsKey(edge.to())) {
+                        parents.remove(edge.to());
+                    }
+                    parents.put(edge.to(), currentNode);
+
+                    minHeap.push(new NodeDistance<>(edge.to(), newDistance));
+                }
+            }
+        }
+
+        SaxGraph<V> result = new SaxGraph<>();
+        for (V node : graph.getKeys()) {
+            if (parents.containsKey(node)) {
+                // get parent
+                V parent = parents.get(node);
+
+                // find edge of parent to node
+                for (DirectedEdge edge : graph.get(parent)) {
+                    if (edge.to().equals(node)) {
+                        result.addEdge(parent, node, edge.weight());
+                        break;
+                    }
+                }
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -132,18 +210,16 @@ public class SaxGraph<V> implements SaxCollection<V> {
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<>();
         stack.push(startNode);
+        visited.put(startNode, true);
 
         while (stack.getSize() > 0) {
             V node = stack.pop();
-            // check if the node is not in visited
-            if (!visited.containsKey(node)) {
-                visited.put(node, true);
-                for (DirectedEdge edge : graph.get(node)) {
-                    // only add if to node is not visited
-                    if (!visited.containsKey(edge.to())) {
-                        paths.addElement(edge);
-                        stack.push(edge.to);
-                    }
+            for (DirectedEdge edge : graph.get(node)) {
+                // only add if to node is not visited
+                if (!visited.containsKey(edge.to())) {
+                    paths.addElement(edge);
+                    stack.push(edge.to);
+                    visited.put(edge.to(), true);
                 }
             }
         }
@@ -174,28 +250,24 @@ public class SaxGraph<V> implements SaxCollection<V> {
         // parent tracking so we can reverse this using the endnode to get the best path
         SaxHashMap<V, V> parentsTracking = new SaxHashMap<>();
         stack.push(startNode);
+        visited.put(startNode, true);
         parentsTracking.put(startNode, null);
 
         while (stack.getSize() > 0) {
             V node = stack.pop();
-            // only if node is not visited yet
-            if (!visited.containsKey(node)) {
-                visited.put(node, true);
-                // reconstruct if we are at endnode using the parentstracking
-                if (node.equals(endNode)) {
-                    paths = pathReconstructor(parentsTracking, node);
-                    break;
-                }
+            // reconstruct if we are at endnode using the parentstracking
+            if (node.equals(endNode)) {
+                paths = pathReconstructor(parentsTracking, node);
+                break;
+            }
 
-                // iterate through the edges
-                for (DirectedEdge edge : graph.get(node)) {
-                    // only add if to node has not been visited yet
-                    if (!visited.containsKey(edge.to())) {
-                        stack.push(edge.to);
-                        // only add parent if this to node does not have a parent yet
-                        if (!parentsTracking.containsKey(edge.to()))
-                            parentsTracking.put(edge.to, node);
-                    }
+            // iterate through the edges
+            for (DirectedEdge edge : graph.get(node)) {
+                // only add if to node has not been visited yet
+                if (!visited.containsKey(edge.to())) {
+                    stack.push(edge.to());
+                    parentsTracking.put(edge.to(), node);
+                    visited.put(edge.to(), true);
                 }
             }
         }
@@ -255,8 +327,41 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @return the MCST graph (a copy)
      */
     public SaxGraph<V> minimumCostSpanningTree() {
-        // TODO: implement method
-        return null;
+        if (graph.getSize() == 0)
+            return new SaxGraph<>();
+
+        SaxGraph<V> result = new SaxGraph<>();
+        SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        SaxHeap<DirectedEdge> minHeap = new SaxHeap<>(Comparator.comparingDouble(DirectedEdge::weight)); //sorted by edge weight this time
+
+        // start using first in graph
+        V startNode = graph.getKeys().iterator().next();
+        visited.put(startNode, true);
+
+        // begin by adding all start edges to minheap
+        for (DirectedEdge edge : graph.get(startNode)) {
+            minHeap.push(new DirectedEdge(edge.from(), edge.to(), edge.weight()));
+        }
+
+        // proccess the edges in order of weight
+        while (minHeap.getSize() > 0) {
+            DirectedEdge current = minHeap.pop();
+
+            if (visited.containsKey(current.to))
+                continue;
+
+            result.addEdge(current.from(), current.to(), current.weight());
+
+            visited.put(current.to, true);
+
+            // add the next to edges that arent visited yet to the heap
+            for (DirectedEdge edge : graph.get(current.to)) {
+                if (!visited.containsKey(edge.to()))
+                    minHeap.push(new DirectedEdge(edge.from(), edge.to(), edge.weight()));
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -280,14 +385,71 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @throws IllegalArgumentException if any parameter is null
      */
     public SaxList<SaxGraph<V>.DirectedEdge> shortestPathAStar(V startNode, V endNode, Estimator<V> estimator) throws IllegalArgumentException {
-        // TODO: implement method
-        throw new IllegalArgumentException();
+        if (startNode == null || !graph.containsKey(startNode) || endNode == null || !graph.containsKey(endNode) || estimator == null)
+            throw new IllegalArgumentException();
+
+        // track the cost from start to each node
+        SaxHashMap<V, Double> costs = new SaxHashMap<>();
+        // parents for later reconstruction using my helper method
+        SaxHashMap<V, V> parents = new SaxHashMap<>();
+        SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
+        // prioo queue ordered by f score
+        SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance));
+
+        // initialize distances
+        for (V node : graph.getKeys()) {
+            if (node != startNode)
+                costs.put(node, Double.POSITIVE_INFINITY);
+        }
+        costs.put(startNode, 0.0);
+        parents.put(startNode, null);
+
+        minHeap.push(new NodeDistance<>(startNode, estimator.estimate(startNode, endNode)));
+        while (minHeap.getSize() > 0) {
+            NodeDistance<V> current = minHeap.pop();
+            V currentNode = current.node();
+
+            // skip if already visited
+            if (visited.containsKey(currentNode))
+                continue;
+
+            visited.put(currentNode, true);
+
+            // if end node is reached, reconstruct path to only return the quickest path
+            if (currentNode.equals(endNode))
+                return pathReconstructor(parents, endNode);
+
+            for (DirectedEdge edge : graph.get(currentNode)) {
+                // calculate new distance
+                double possibleCost = costs.get(currentNode) + edge.weight();
+                if (possibleCost < costs.get(edge.to())) {
+                    // remove then put since i cant update it otherwise
+                    costs.remove(edge.to());
+                    costs.put(edge.to(), possibleCost);
+
+                    // remove and update parent
+                    if (parents.containsKey(edge.to())) {
+                        parents.remove(edge.to());
+                    }
+                    parents.put(edge.to(), currentNode);
+
+                    // calculate total f score
+                    double fscore = possibleCost + estimator.estimate(edge.to(), endNode);
+                    minHeap.push(new NodeDistance<>(edge.to(), fscore));
+                }
+            }
+        }
+
+        return new SaxList<>();
     }
 
     @FunctionalInterface
     public interface Estimator<T> {
         double estimate(T current, T target);
     }
+
+    // personalized class for Dijkstra's and a* because directedEdge does not feel fitting to use for me
+    record NodeDistance<V>(V node, double distance) { }
 
     /**
      * A directed edge in the graph.
