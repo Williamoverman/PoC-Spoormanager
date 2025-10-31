@@ -6,6 +6,8 @@ import nl.saxion.cds.collection.SaxList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Iterator;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestSaxGraphBasic {
@@ -145,5 +147,49 @@ public class TestSaxGraphBasic {
         simpleTestGraph.addEdgeBidirectional("F", "D", 1);
         allEdges = simpleTestGraph.getEdges();
         assertEquals(16, allEdges.getSize());
+    }
+
+    @Test
+    void givenAGraph_whenClearing_ConfirmResultsAreCorrect() {
+        simpleTestGraph.clear();
+        assertEquals(0, simpleTestGraph.getTotalWeight());
+    }
+
+    @Test
+    void givenAGraph_whenIteratingThroughIt_ConfirmResultsAreCorrect() {
+        Iterator<String> iterator = simpleTestGraph.iterator();
+
+        assertTrue(iterator.hasNext());
+        assertEquals("A", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("B", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("C", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("D", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("E", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("F", iterator.next());
+        assertTrue(iterator.hasNext());
+        assertEquals("G", iterator.next());
+        assertFalse(iterator.hasNext());
+    }
+
+    @Test
+    void givenAGraph_whenGettingEdgesFromNode_ConfirmResultsAreCorrect() {
+        SaxList<SaxGraph<String>.DirectedEdge> allEdges = simpleTestGraph.getEdges("A");
+
+        assertEquals(3, allEdges.getSize());
+    }
+
+    @Test
+    void givenAGraph_whenToString_ConfirmResultsAreCorrect() {
+        assertEquals("[A, B, C, D, E, F, G]", simpleTestGraph.toString());
+    }
+
+    @Test
+    void givenAGraph_whenAddingNullEdge_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class, () -> simpleTestGraph.addEdge(null, null, 0));
     }
 }

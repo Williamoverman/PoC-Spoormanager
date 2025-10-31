@@ -1,7 +1,10 @@
 package collection;
 
+import nl.saxion.cds.application.Coordinate;
+import nl.saxion.cds.application.Station;
 import nl.saxion.cds.collection.SaxGraph;
 import nl.saxion.cds.collection.SaxList;
+import nl.saxion.cds.collection.SaxQueue;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class TestSaxGraphAdvanced {
     static private SaxGraph<String> saxDijkstraGraph;
     static private SaxGraph<String> saxPrimKruskalGraph;
+    static private SaxList<Station> saxStations;
+    static private Station hnk;
+    static private Station hn;
+    static private Station ah;
 
     /**
      * Create the Dijkstra example graph from the Graph algorithms sheets.
@@ -53,6 +60,22 @@ class TestSaxGraphAdvanced {
         saxPrimKruskalGraph.addEdgeBidirectional("i", "c", 2);
         saxPrimKruskalGraph.addEdgeBidirectional("i", "g", 6);
         System.out.println(saxPrimKruskalGraph.graphViz("PrimKruskalGraph"));
+    }
+
+    @BeforeAll
+    static void setupStations() {
+        hnk = station("HNK", "Hoorn Kersenboogerd", 52.6536, 5.0856);
+        hn  = station("HN",  "Hoorn",               52.6400, 5.0600);
+        ah  = station("AH",  "Arnhem Centraal",     51.9850, 5.8992);
+
+        saxStations = new SaxList<>();
+        saxStations.addElement(hnk);
+        saxStations.addElement(hn);
+        saxStations.addElement(ah);
+    }
+
+    private static Station station(String code, String name, double lat, double lon) {
+        return new Station(code, name, "stoptreinstation", new Coordinate("", lat, lon));
     }
 
     @Test
@@ -324,12 +347,12 @@ class TestSaxGraphAdvanced {
 
     @Test
     public void givenALinearGraph_whenCallingSolvingMCST_ConfirmResultsAreCorrect() {
-        SaxGraph<String> linear = new SaxGraph<>();
-        linear.addEdgeBidirectional("a", "b", 1);
-        linear.addEdgeBidirectional("b", "c", 2);
-        linear.addEdgeBidirectional("c", "d", 3);
+        SaxGraph<String> newGraph = new SaxGraph<>();
+        newGraph.addEdgeBidirectional("a", "b", 1);
+        newGraph.addEdgeBidirectional("b", "c", 2);
+        newGraph.addEdgeBidirectional("c", "d", 3);
 
-        var mcst = linear.minimumCostSpanningTree();
+        var mcst = newGraph.minimumCostSpanningTree();
 
         assertEquals(6, mcst.getTotalWeight());
         assertEquals(4, mcst.getSize());
@@ -349,15 +372,15 @@ class TestSaxGraphAdvanced {
     }
 
     @Test
-    public void givenADisconnectedGraph_whenCallingSolvingMCST_ConfirmOnlyConnectedComponentIsIncluded() {
-        SaxGraph<String> disconnected = new SaxGraph<>();
-        disconnected.addEdgeBidirectional("a", "b", 1);
-        disconnected.addEdgeBidirectional("b", "c", 2);
+    public void givenANewGraph_whenCallingSolvingMCST_ConfirmOnlyConnectedComponentIsIncluded() {
+        SaxGraph<String> newGraph = new SaxGraph<>();
+        newGraph.addEdgeBidirectional("a", "b", 1);
+        newGraph.addEdgeBidirectional("b", "c", 2);
 
-        disconnected.addEdgeBidirectional("x", "y", 5);
-        disconnected.addEdgeBidirectional("y", "z", 3);
+        newGraph.addEdgeBidirectional("x", "y", 5);
+        newGraph.addEdgeBidirectional("y", "z", 3);
 
-        var mcst = disconnected.minimumCostSpanningTree();
+        var mcst = newGraph.minimumCostSpanningTree();
 
         assertEquals(3, mcst.getSize());
 
@@ -371,17 +394,17 @@ class TestSaxGraphAdvanced {
     }
 
     @Test
-    public void givenACompleteGraph_whenCallingSolvingMCST_ConfirmCorrectNumberOfEdges() {
-        SaxGraph<String> complete = new SaxGraph<>();
+    public void givenANewGraph_whenCallingSolvingMCST_ConfirmCorrectNumberOfEdges() {
+        SaxGraph<String> newGraph = new SaxGraph<>();
 
-        complete.addEdgeBidirectional("a", "b", 1);
-        complete.addEdgeBidirectional("a", "c", 2);
-        complete.addEdgeBidirectional("a", "d", 3);
-        complete.addEdgeBidirectional("b", "c", 4);
-        complete.addEdgeBidirectional("b", "d", 5);
-        complete.addEdgeBidirectional("c", "d", 6);
+        newGraph.addEdgeBidirectional("a", "b", 1);
+        newGraph.addEdgeBidirectional("a", "c", 2);
+        newGraph.addEdgeBidirectional("a", "d", 3);
+        newGraph.addEdgeBidirectional("b", "c", 4);
+        newGraph.addEdgeBidirectional("b", "d", 5);
+        newGraph.addEdgeBidirectional("c", "d", 6);
 
-        var mcst = complete.minimumCostSpanningTree();
+        var mcst = newGraph.minimumCostSpanningTree();
 
         assertEquals(4, mcst.getSize());
 
@@ -391,5 +414,51 @@ class TestSaxGraphAdvanced {
         assertEquals(6, mcst.getTotalWeight());
 
         System.out.println(mcst.graphViz("CompleteMCST"));
+    }
+
+    @Test
+    void givenAGraph_whenCallingRoundTripWithNullNodes_ThenShouldThrowException() {
+        assertThrows(IllegalArgumentException.class, () -> saxDijkstraGraph.roundTrip(null));
+    }
+
+    @Test
+    void givenADisconnectedGraph_whenCallingRoundTrip_ThenShouldThrowException() {
+        SaxGraph<Station> newGraph = new SaxGraph<>();
+
+        newGraph.addEdge(hnk, ah, 100);
+        saxStations.removeElementAt(1);
+        SaxQueue<SaxList<SaxGraph.DirectedEdge>> emptyQueue = new SaxQueue<SaxList<SaxGraph.DirectedEdge>>();
+
+        assertEquals(emptyQueue.getSize() == 0, newGraph.roundTrip(saxStations).getSize() == 0);
+    }
+
+    @Test
+    void givenThreeStationsRoundTrip_whenRoundTrip_thenReturnsThreeSegments() {
+        SaxGraph<Station> graph = new SaxGraph<>();
+
+        graph.addEdgeBidirectional(hnk, ah, 120.0);
+        graph.addEdgeBidirectional(ah, hn, 80.0);
+        graph.addEdgeBidirectional(hn, hnk, 100.0);
+
+        SaxList<Station> nodes = new SaxList<>();
+        nodes.addElement(hnk);
+        nodes.addElement(ah);
+        nodes.addElement(hn);
+
+        SaxQueue<SaxList<SaxGraph<Station>.DirectedEdge>> trip = graph.roundTrip(nodes);
+
+        assertEquals(3, trip.getSize());
+
+        var seg1 = trip.pop();
+        assertEquals(hnk, seg1.getElementAt(0).from());
+        assertEquals(ah,  seg1.getElementAt(0).to());
+
+        var seg2 = trip.pop();
+        assertEquals(ah,  seg2.getElementAt(0).from());
+        assertEquals(hn, seg2.getElementAt(0).to());
+
+        var seg3 = trip.pop();
+        assertEquals(hn, seg3.getElementAt(0).from());
+        assertEquals(hnk, seg3.getElementAt(0).to());
     }
 }

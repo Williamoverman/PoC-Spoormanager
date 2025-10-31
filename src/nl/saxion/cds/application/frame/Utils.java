@@ -4,25 +4,10 @@ import nl.saxion.cds.application.Station;
 import nl.saxion.cds.collection.SaxList;
 
 public class Utils {
-    public static SaxList<Station> findStations(SaxList<Station> stations, String input) {
-        SaxList<Station> matches = new SaxList<>();
-        for (int i = 0; i < stations.getSize(); i++) {
-            Station station = stations.getElementAt(i);
-            if (station.name().toLowerCase().startsWith(input.toLowerCase())) {
-                matches.addElement(station);
-            }
-        }
-        return matches;
-    }
-
     public static boolean areCoordinatesWithinBox(int targetX, int targetY, int boxStartX, int boxStartY, int boxEndX, int boxEndY) {
         boolean intersectsX = targetX >= boxStartX && targetX <= boxEndX;
         boolean intersectsY = targetY >= boxStartY && targetY <= boxEndY;
         return intersectsX && intersectsY;
-    }
-
-    public static int calculateImageScale(int originalSize, int percentage) {
-        return (originalSize * percentage) / 100;
     }
 
     public static SaxList<Button> createButtonList(SaxList<Station> stations, int startX, int startY, int buttonWidth, int buttonHeight, int spacing, StationSelectionCallback callback) {
@@ -43,16 +28,14 @@ public class Utils {
     }
 
     public static String validateSearchInput(String input) {
-        if (input == null || input.trim().isEmpty()) {
+        if (input == null || input.trim().isEmpty())
             return "Voer een station naam in.";
-        }
         return null;
     }
 
     public static String getSearchResultMessage(SaxList<Station> matches) {
-        if (matches == null || matches.getSize() == 0) {
+        if (matches == null || matches.getSize() == 0)
             return "Geen station gevonden met die naam.";
-        }
         return "";
     }
 

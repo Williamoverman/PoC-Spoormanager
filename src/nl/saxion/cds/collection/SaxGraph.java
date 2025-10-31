@@ -1,5 +1,7 @@
 package nl.saxion.cds.collection;
 
+import nl.saxion.cds.application.Station;
+
 import java.util.Comparator;
 import java.util.Iterator;
 
@@ -206,7 +208,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
 
         // keep track of visited
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
-        // all paths to save
+        // the paths to save
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<>();
         stack.push(startNode);
@@ -218,7 +220,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
                 // only add if to node is not visited
                 if (!visited.containsKey(edge.to())) {
                     paths.addElement(edge);
-                    stack.push(edge.to);
+                    stack.push(edge.to());
                     visited.put(edge.to(), true);
                 }
             }
@@ -332,7 +334,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
 
         SaxGraph<V> result = new SaxGraph<>();
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
-        SaxHeap<DirectedEdge> minHeap = new SaxHeap<>(Comparator.comparingDouble(DirectedEdge::weight)); //sorted by edge weight this time
+        SaxHeap<DirectedEdge> minHeap = new SaxHeap<>(DirectedEdge::compare); //sorted by edge weight this time
 
         // start using first in graph
         V startNode = graph.getKeys().iterator().next();
@@ -371,8 +373,28 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @return a list of routes (a list of all edges which comprise a single route) which form the whole trip
      */
     public SaxQueue<SaxList<SaxGraph<V>.DirectedEdge>> roundTrip(SaxList<V> nodes) {
-        // TODO: implement method
-        return null;
+        if (nodes == null)
+            throw new IllegalArgumentException();
+
+        SaxQueue<SaxList<DirectedEdge>> result = new SaxQueue<>();
+
+        for (int i = 0; i < nodes.getSize(); i++) {
+            V startNode = nodes.getElementAt(i);
+            V endNode = nodes.getElementAt(0);
+            if (i + 1 < nodes.getSize())
+                endNode = nodes.getElementAt(i + 1);
+
+            // find shortest path using A*
+            SaxList<DirectedEdge> shortestPath = shortestPathAStar(startNode, endNode, (Estimator<V>) Station.HAVERSINE_ESTIMATOR);
+
+            // if no path found
+            if (shortestPath.getSize() == 0)
+                return new SaxQueue<SaxList<DirectedEdge>>();
+
+            result.push(shortestPath);
+        }
+
+        return result;
     }
 
     /**
@@ -396,8 +418,8 @@ public class SaxGraph<V> implements SaxCollection<V> {
         // prioo queue ordered by f score
         SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance));
 
-        // initialize distances
         for (V node : graph.getKeys()) {
+            // set nodes to infinity, because of later checking if possible cost is less than the value
             if (node != startNode)
                 costs.put(node, Double.POSITIVE_INFINITY);
         }
@@ -427,10 +449,9 @@ public class SaxGraph<V> implements SaxCollection<V> {
                     costs.remove(edge.to());
                     costs.put(edge.to(), possibleCost);
 
-                    // remove and update parent
-                    if (parents.containsKey(edge.to())) {
+                    // remove (if edge to has parent) and update parent
+                    if (parents.containsKey(edge.to()))
                         parents.remove(edge.to());
-                    }
                     parents.put(edge.to(), currentNode);
 
                     // calculate total f score
@@ -440,6 +461,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
             }
         }
 
+        // no path found
         return new SaxList<>();
     }
 
@@ -448,7 +470,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
         double estimate(T current, T target);
     }
 
-    // personalized class for Dijkstra's and a* because directedEdge does not feel fitting to use for me
+    // personalized class for Dijkstra's and a* because directedEdge does not feel fitting to use for those cases
     record NodeDistance<V>(V node, double distance) { }
 
     /**
