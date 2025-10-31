@@ -1,6 +1,7 @@
 package collection;
 
 import nl.saxion.cds.collection.SaxStack;
+import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import nl.saxion.cds.collection.exceptions.EmptyCollectionException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestSaxStack {
     private SaxStack<Integer> stack;
+    private SaxStack<Integer> newStack;
 
     @BeforeEach
     public void setup() {
@@ -21,6 +23,8 @@ public class TestSaxStack {
         stack.push(3);
         stack.push(4);
         stack.push(5);
+
+        newStack = new SaxStack<>();
     }
 
     @Test
@@ -36,8 +40,6 @@ public class TestSaxStack {
 
     @Test
     void GivenANewStack_WhenUsingPop_ThenShouldThrowException() {
-        SaxStack<Integer> newStack = new SaxStack<>();
-
         assertThrows(EmptyCollectionException.class, newStack::pop);
     }
 
@@ -56,8 +58,6 @@ public class TestSaxStack {
 
     @Test
     void GivenANewStack_WhenUsingPeek_ThenShouldThrowException() {
-        SaxStack<Integer> newStack = new SaxStack<>();
-
         assertThrows(EmptyCollectionException.class, newStack::peek);
     }
 
@@ -95,11 +95,9 @@ public class TestSaxStack {
 
     @Test
     void GivenANewStack_WhenIteratorNextIsCalled_ShouldThrowException() {
-        SaxStack<Integer> newStack = new SaxStack<>();
-
         Iterator<Integer> iterator = newStack.iterator();
 
-        assertThrows(IndexOutOfBoundsException.class, iterator::next);
+        assertThrows(ElementNotFoundException.class, iterator::next);
     }
 
     @Test
