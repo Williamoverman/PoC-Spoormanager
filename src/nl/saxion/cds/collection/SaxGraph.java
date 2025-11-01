@@ -161,14 +161,13 @@ public class SaxGraph<V> implements SaxCollection<V> {
                 // calculate new distance
                 double newDistance = distances.get(currentNode) + edge.weight();
                 if (newDistance < distances.get(edge.to())) {
-                    // remove then put since i cant update it otherwise
+                    // hashmap i implemented does not support "updating" using put
                     distances.remove(edge.to());
                     distances.put(edge.to(), newDistance);
 
-                    // remove and update parent
-                    if (parents.containsKey(edge.to())) {
+                    // same here for the parent
+                    if (parents.containsKey(edge.to()))
                         parents.remove(edge.to());
-                    }
                     parents.put(edge.to(), currentNode);
 
                     minHeap.push(new NodeDistance<>(edge.to(), newDistance));
@@ -336,11 +335,9 @@ public class SaxGraph<V> implements SaxCollection<V> {
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
         SaxHeap<DirectedEdge> minHeap = new SaxHeap<>(DirectedEdge::compare); //sorted by edge weight this time
 
-        // start using first in graph
         V startNode = graph.getKeys().iterator().next();
         visited.put(startNode, true);
 
-        // begin by adding all start edges to minheap
         for (DirectedEdge edge : graph.get(startNode)) {
             minHeap.push(new DirectedEdge(edge.from(), edge.to(), edge.weight()));
         }
@@ -384,7 +381,6 @@ public class SaxGraph<V> implements SaxCollection<V> {
             if (i + 1 < nodes.getSize())
                 endNode = nodes.getElementAt(i + 1);
 
-            // find shortest path using A*
             SaxList<DirectedEdge> shortestPath = shortestPathAStar(startNode, endNode, (Estimator<V>) Station.HAVERSINE_ESTIMATOR);
 
             // if no path found
@@ -419,7 +415,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
         SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance));
 
         for (V node : graph.getKeys()) {
-            // set nodes to infinity, because of later checking if possible cost is less than the value
+            //set nodes to infinity, because of later checking
             if (node != startNode)
                 costs.put(node, Double.POSITIVE_INFINITY);
         }
@@ -442,19 +438,17 @@ public class SaxGraph<V> implements SaxCollection<V> {
                 return pathReconstructor(parents, endNode);
 
             for (DirectedEdge edge : graph.get(currentNode)) {
-                // calculate new distance
                 double possibleCost = costs.get(currentNode) + edge.weight();
                 if (possibleCost < costs.get(edge.to())) {
-                    // remove then put since i cant update it otherwise
+                    // hashmap i implemented does not support "updating" using put
                     costs.remove(edge.to());
                     costs.put(edge.to(), possibleCost);
 
-                    // remove (if edge to has parent) and update parent
+                    // same here again but for parents
                     if (parents.containsKey(edge.to()))
                         parents.remove(edge.to());
                     parents.put(edge.to(), currentNode);
 
-                    // calculate total f score
                     double fscore = possibleCost + estimator.estimate(edge.to(), endNode);
                     minHeap.push(new NodeDistance<>(edge.to(), fscore));
                 }
@@ -470,7 +464,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
         double estimate(T current, T target);
     }
 
-    // personalized class for Dijkstra's and a* because directedEdge does not feel fitting to use for those cases
+    // directedEdge was too weird to use for a* and dijkstras
     record NodeDistance<V>(V node, double distance) { }
 
     /**

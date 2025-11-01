@@ -1,6 +1,5 @@
 package nl.saxion.cds.application;
 
-import nl.saxion.cds.application.enums.StationType;
 import nl.saxion.cds.collection.SaxGraph;
 
 public record Station(String code, String name, String type, Coordinate coordinate) {
