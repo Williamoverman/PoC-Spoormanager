@@ -44,12 +44,20 @@ public class RoutePanel extends Item {
         menuToShow.setVisible(true);
     }
 
+    /**
+     * sets the current mode for this panel
+     * @param mode the new mode
+     */
     private void setMode(String mode) {
         this.mode = mode;
         reset();
-        if (this.mode.equals("mcst")) mcst = network.minimumCostSpanningTree();
+        if (this.mode.equals("mcst"))
+            mcst = network.minimumCostSpanningTree();
     }
 
+    /**
+     * calculates positions for the stations on the map
+     */
     private void calcPositions() {
         Station hdr = network.getStationByCode("HDR");
         Station mt = network.getStationByCode("MT");
@@ -68,6 +76,9 @@ public class RoutePanel extends Item {
         }
     }
 
+    /**
+     * resets selections
+     */
     private void reset() {
         selected.clear();
         path = null;
@@ -76,28 +87,32 @@ public class RoutePanel extends Item {
             mcst = null;
     }
 
-    private void selectStation(Station s) {
+    /**
+     * handles station selection for route and round trip
+     * @param station selected station
+     */
+    private void selectStation(Station station) {
         if (mode.equals("route")) {
             if (selected.getSize() == 0)
-                selected.addElement(s);
-            else if (selected.getSize() == 1 && !s.equals(selected.getElementAt(0))) {
-                selected.addElement(s);
+                selected.addElement(station);
+            else if (selected.getSize() == 1 && !station.equals(selected.getElementAt(0))) {
+                selected.addElement(station);
                 path = network.shortestPath(selected.getElementAt(0), selected.getElementAt(1));
             } else {
                 selected.clear();
-                selected.addElement(s);
+                selected.addElement(station);
                 path = null;
             }
         } else if (mode.equals("roundtrip")) {
             boolean found = false;
             for (int i = 0; i < selected.getSize(); i++) {
-                if (selected.getElementAt(i).equals(s)) {
+                if (selected.getElementAt(i).equals(station)) {
                     found = true;
                     break;
                 }
             }
             if (!found) {
-                selected.addElement(s);
+                selected.addElement(station);
                 if (selected.getSize() >= 3)
                     tripPaths = network.roundTrip(selected);
             }
@@ -122,12 +137,12 @@ public class RoutePanel extends Item {
             drawMCST(all);
 
         for (int i = 0; i < selected.getSize(); i++) {
-            Station s = selected.getElementAt(i);
-            int idx = all.getIndexOfElement(s);
+            Station station = selected.getElementAt(i);
+            int index = all.getIndexOfElement(station);
             SaxionApp.setFill(mode.equals("route") && i == 0 ? Color.GREEN : Color.RED);
-            SaxionApp.drawCircle(stationX.getElementAt(idx), stationY.getElementAt(idx), 9);
+            SaxionApp.drawCircle(stationX.getElementAt(index), stationY.getElementAt(index), 9);
             SaxionApp.setTextDrawingColor(Color.WHITE);
-            SaxionApp.drawText(s.name(), stationX.getElementAt(idx), stationY.getElementAt(idx)-25, 14);
+            SaxionApp.drawText(station.name(), stationX.getElementAt(index), stationY.getElementAt(index)-25, 14);
         }
 
         drawInfo();
@@ -138,14 +153,14 @@ public class RoutePanel extends Item {
         resetBtn.draw();
     }
 
-    private void drawPath(SaxList<SaxGraph<Station>.DirectedEdge> p, SaxList<Station> all, Color c) {
+    private void drawPath(SaxList<SaxGraph<Station>.DirectedEdge> paths, SaxList<Station> all, Color c) {
         SaxionApp.setBorderColor(c);
         SaxionApp.setBorderSize(3);
-        for (SaxGraph<Station>.DirectedEdge e : p) {
-            int fromIdx = all.getIndexOfElement(e.from());
-            int toIdx = all.getIndexOfElement(e.to());
-            if (fromIdx != -1 && toIdx != -1)
-                SaxionApp.drawLine(stationX.getElementAt(fromIdx), stationY.getElementAt(fromIdx), stationX.getElementAt(toIdx), stationY.getElementAt(toIdx));
+        for (SaxGraph<Station>.DirectedEdge edge : paths) {
+            int fromIndex = all.getIndexOfElement(edge.from());
+            int toIndex = all.getIndexOfElement(edge.to());
+            if (fromIndex != -1 && toIndex != -1)
+                SaxionApp.drawLine(stationX.getElementAt(fromIndex), stationY.getElementAt(fromIndex), stationX.getElementAt(toIndex), stationY.getElementAt(toIndex));
         }
     }
 
@@ -153,13 +168,13 @@ public class RoutePanel extends Item {
         SaxionApp.setBorderColor(Color.GREEN);
         SaxionApp.setBorderSize(2);
         for (Station from : all) {
-            int fromIdx = all.getIndexOfElement(from);
-            for (SaxGraph<Station>.DirectedEdge e : mcst.getEdges(from)) {
-                if (e.to().equals(from))
+            int fromIndex = all.getIndexOfElement(from);
+            for (SaxGraph<Station>.DirectedEdge edge : mcst.getEdges(from)) {
+                if (edge.to().equals(from))
                     continue;
-                int toIdx = all.getIndexOfElement(e.to());
-                if (fromIdx != -1 && toIdx != -1)
-                    SaxionApp.drawLine(stationX.getElementAt(fromIdx), stationY.getElementAt(fromIdx), stationX.getElementAt(toIdx), stationY.getElementAt(toIdx));
+                int toIndex = all.getIndexOfElement(edge.to());
+                if (fromIndex != -1 && toIndex != -1)
+                    SaxionApp.drawLine(stationX.getElementAt(fromIndex), stationY.getElementAt(fromIndex), stationX.getElementAt(toIndex), stationY.getElementAt(toIndex));
             }
         }
     }
@@ -191,9 +206,9 @@ public class RoutePanel extends Item {
                 }
                 if (tripPaths != null) {
                     y += 5;
-                    double len = 0;
-                    for (SaxList<SaxGraph<Station>.DirectedEdge> p : tripPaths) len += network.getPathLength(p);
-                    SaxionApp.drawText(String.format("Lengte: %.1f km", len), x, y, 16);
+                    double length = 0;
+                    for (SaxList<SaxGraph<Station>.DirectedEdge> p : tripPaths) length += network.getPathLength(p);
+                    SaxionApp.drawText(String.format("Lengte: %.1f km", length), x, y, 16);
                 }
             }
             case "mcst" -> {
@@ -216,7 +231,10 @@ public class RoutePanel extends Item {
                 }
             }
         }
-        routeBtn.onWindowMouseEvent(e); tripBtn.onWindowMouseEvent(e); mcstBtn.onWindowMouseEvent(e);
-        backBtn.onWindowMouseEvent(e); resetBtn.onWindowMouseEvent(e);
+        routeBtn.onWindowMouseEvent(e);
+        tripBtn.onWindowMouseEvent(e);
+        mcstBtn.onWindowMouseEvent(e);
+        backBtn.onWindowMouseEvent(e);
+        resetBtn.onWindowMouseEvent(e);
     }
 }

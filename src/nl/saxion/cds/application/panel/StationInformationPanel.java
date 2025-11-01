@@ -52,6 +52,9 @@ public class StationInformationPanel extends Item {
         menuToShow.setVisible(true);
     }
 
+    /**
+     * handles the station search
+     */
     private void handleStationSearch() {
         resetSearchState();
 
@@ -80,6 +83,9 @@ public class StationInformationPanel extends Item {
         selectionButtons.clear();
     }
 
+    /**
+     * creates a vertical list of buttons based on search results
+     */
     private void createSelectionButtons() {
         int rightX = input.getX();
         int startY = 150;
@@ -94,6 +100,10 @@ public class StationInformationPanel extends Item {
         );
     }
 
+    /**
+     * callback for when a station is selected
+     * @param station chosen station
+     */
     private void selectStation(Station station) {
         selectedStation = station;
         currentMatches = null;

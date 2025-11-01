@@ -316,7 +316,6 @@ class TestSaxGraphAdvanced {
         SaxList<SaxGraph<String>.DirectedEdge> edges = mcst.getEdges();
         assertEquals(2, edges.getSize());
 
-        // Should contain edges with weight 1 and 2, not 5 anymore
         String edgesStr = edges.toString();
         assertTrue(edgesStr.contains("1.0"));
         assertTrue(edgesStr.contains("2.0"));
@@ -389,8 +388,6 @@ class TestSaxGraphAdvanced {
 
         double weight = mcst.getTotalWeight();
         assertTrue(weight == 3.0 || weight == 8.0);
-
-        System.out.println(mcst.graphViz("DisconnectedMCST"));
     }
 
     @Test
@@ -412,8 +409,6 @@ class TestSaxGraphAdvanced {
         assertEquals(3, edges.getSize());
 
         assertEquals(6, mcst.getTotalWeight());
-
-        System.out.println(mcst.graphViz("CompleteMCST"));
     }
 
     @Test
