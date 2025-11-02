@@ -205,11 +205,10 @@ public class SaxGraph<V> implements SaxCollection<V> {
         if (startNode == null || !graph.containsKey(startNode))
             throw new IllegalArgumentException();
 
-        // keep track of visited
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
-        // the paths to save
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<>();
+
         stack.push(startNode);
         visited.put(startNode, true);
 
@@ -243,13 +242,11 @@ public class SaxGraph<V> implements SaxCollection<V> {
         if (startNode == null || !graph.containsKey(endNode) || !graph.containsKey(startNode))
             throw new IllegalArgumentException();
 
-        // keep track of visited
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
-        // paths to return
         SaxList<DirectedEdge> paths = new SaxList<>();
         SaxStack<V> stack = new SaxStack<>();
-        // parent tracking so we can reverse this using the endnode to get the best path
         SaxHashMap<V, V> parentsTracking = new SaxHashMap<>();
+
         stack.push(startNode);
         visited.put(startNode, true);
         parentsTracking.put(startNode, null);
@@ -408,11 +405,9 @@ public class SaxGraph<V> implements SaxCollection<V> {
 
         // track the cost from start to each node
         SaxHashMap<V, Double> costs = new SaxHashMap<>();
-        // parents for later reconstruction using my helper method
         SaxHashMap<V, V> parents = new SaxHashMap<>();
         SaxHashMap<V, Boolean> visited = new SaxHashMap<>();
-        // prioo queue ordered by f score
-        SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance));
+        SaxHeap<NodeDistance<V>> minHeap = new SaxHeap<>(Comparator.comparingDouble(NodeDistance::distance)); // prioo queue ordered by f score
 
         for (V node : graph.getKeys()) {
             //set nodes to infinity, because of later checking
@@ -455,7 +450,6 @@ public class SaxGraph<V> implements SaxCollection<V> {
             }
         }
 
-        // no path found
         return new SaxList<>();
     }
 
